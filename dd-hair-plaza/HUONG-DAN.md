@@ -6,14 +6,18 @@ Thợ quét mã trên thẻ, bấm **Cộng 1 điểm**. Đủ 8 điểm thì đ
 
 ## Cài đặt (làm một lần)
 
-### A. Bật trang web (GitHub Pages, miễn phí)
-1. Mở https://github.com/duongdinhlap/Lapweb/settings/pages
-2. **Source**: Deploy from a branch.
-3. **Branch**: chọn `claude/elegant-knuth-6ggpwo`, thư mục `/ (root)`, bấm **Save**.
-4. Đợi vài phút rồi mở bằng điện thoại: https://duongdinhlap.github.io/Lapweb/dd-hair-plaza/thu.html
-   Đây là bản chạy thử, chưa cần Google Sheet.
+### A. Đặt trang web ở địa chỉ mang tên tiệm (Cloudflare Pages, miễn phí)
+Khách chỉ thấy địa chỉ `ddhairplaza.pages.dev`, không thấy Claude, GitHub hay tên người làm.
+Không dùng GitHub Pages: địa chỉ của nó có tên tài khoản GitHub.
 
-Đừng xóa nhánh này khi trang đang chạy.
+1. Tạo tài khoản ở https://dash.cloudflare.com/sign-up, nên dùng email của tiệm.
+2. Vào **Workers & Pages > Create application > Get started > Drag and drop your files**.
+3. **Project name**: `ddhairplaza`. Tên này thành địa chỉ trang, đã in QR rồi thì đừng đổi.
+4. Kéo file `ddhairplaza.zip` vào, bấm **Deploy**.
+5. Mở https://ddhairplaza.pages.dev/thu bằng điện thoại để chạy thử, chưa cần Google Sheet.
+
+Khi có bản mới: mở lại dự án này, bấm **Create deployment**, kéo file zip mới vào.
+Tạo file zip: `bash dong-goi.sh <thư mục>` (thêm `--thu` nếu muốn kèm trang chạy thử).
 
 ### B. Google Sheet (lưu khách và điểm)
 1. Đăng nhập Gmail của tiệm, mở https://sheets.new và đặt tên file là `Khách DD HAIR PLAZA`.
@@ -26,10 +30,10 @@ Thợ quét mã trên thẻ, bấm **Cộng 1 điểm**. Đủ 8 điểm thì đ
    - Thực thi bằng tên: **Tôi**
    - Ai có quyền truy cập: **Bất kỳ ai**
 7. Bấm **Triển khai**, copy địa chỉ kết thúc bằng `/exec`.
-8. Dán địa chỉ đó vào dòng `api: ''` trong file [config.js](config.js) (hoặc gửi cho Claude dán giúp).
+8. Dán địa chỉ đó vào dòng `api: ''` trong file [config.js](config.js) rồi đóng gói và đưa lên lại như phần A.
 
 ### C. In bảng QR
-Làm sau khi xong A và B. Mở https://duongdinhlap.github.io/Lapweb/dd-hair-plaza/bang-quay.html và bấm **In bảng này**.
+Làm sau khi xong A và B. Mở https://ddhairplaza.pages.dev/bang-quay và bấm **In bảng này**.
 Trước khi in nhiều, lấy điện thoại quét thử mã trên bảng.
 
 ## Khách lưu thẻ vào điện thoại
@@ -41,7 +45,7 @@ Sau đó trên màn hình có biểu tượng kéo **DD HAIR**, bấm vào là t
 
 ## Dùng hằng ngày
 - **Thợ:** mở camera điện thoại, quét mã trên thẻ khách. Lần đầu nhập PIN, các lần sau khỏi nhập.
-- **Khách quên điện thoại:** thợ mở `…/dd-hair-plaza/tiem.html`, tìm theo tên hoặc số điện thoại.
+- **Khách quên điện thoại:** thợ mở `ddhairplaza.pages.dev/tiem`, tìm theo tên hoặc số điện thoại.
 - **Bấm nhầm:** bấm **Bấm nhầm, hoàn tác** (chỉ hoàn tác được trong ngày).
 - **Khách đổi điện thoại:** quét lại mã ở quầy, điền đúng tên và số cũ là thẻ hiện lại.
 
@@ -59,8 +63,9 @@ Sau đó trên màn hình có biểu tượng kéo **DD HAIR**, bấm vào là t
 | `bang-quay.html` | Bảng QR để in (tiếng Séc, đổi được sang tiếng Việt) |
 | `chu.js` | Mọi câu chữ tiếng Séc và tiếng Việt |
 | `manifest.webmanifest`, `icon-*.png` | Tên và biểu tượng khi lưu vào điện thoại |
+| `dong-goi.sh` | Đóng gói trang web thành file zip, tự kiểm tra không lộ tên người làm |
 | `thu.html` | Bản chạy thử, không cần Google Sheet |
 | `google-sheet/Code.js` | Luật cộng điểm, đọc và ghi Google Sheet |
 | `kiem-tra/` | Bài kiểm tra: `node --test dd-hair-plaza/kiem-tra/luat.test.js` |
 
-Kho GitHub này ai cũng xem được. Không ghi mã PIN, tên hay số điện thoại của khách vào đây.
+Nên để kho GitHub này ở chế độ riêng tư (Settings > General > Change visibility > Private). Dù vậy cũng không ghi mã PIN, tên hay số điện thoại của khách vào đây.

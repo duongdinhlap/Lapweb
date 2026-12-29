@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ tích điểm DD HAIR PLAZA – chạy thử</title>
+<meta name="claude:search" content="Bản chạy thử thẻ tích điểm điện tử của tiệm tóc DD HAIR PLAZA. Một bên là điện thoại của khách: nhận thẻ, xem số điểm. Một bên là điện thoại của thợ: quét thẻ, cộng điểm, dùng phần thưởng, tìm khách. Màu xanh mực, sọc đỏ trắng xanh kiểu tiệm cắt tóc. Còn gọi là thẻ đóng dấu, digital loyalty card, Stempelkarte.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
+<style>
+.dau-trang{max-width:1000px;margin:0 auto;padding:22px 20px 14px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
+.dau-trang>div:first-child{flex:1 1 380px}
+.dau-trang h1{font-size:clamp(28px,5vw,40px)}
+.dau-trang p{color:var(--phu);margin-top:6px;max-width:60ch}
+.ngay{flex:0 0 310px;max-width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ngay .nut{width:auto;min-height:44px;font-size:15px}
+.ngay b{flex:0 0 100%;font-size:15px}
+.hai{max-width:1000px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+.hai h2{margin-bottom:10px}
+.may{border-radius:34px;border:8px solid #1b2236;overflow:hidden;background:#fff}
+.may>div{min-height:720px}
+.chon{display:none}
+#bao:empty{display:none}
+@media(max-width:760px){
+ .chon{display:grid;grid-template-columns:1fr 1fr;position:sticky;top:0;z-index:2;background:var(--nen);padding:8px 12px;gap:8px}
+ .chon button{min-height:48px;border-radius:12px;border:1.5px solid var(--vien);background:#fff;font-weight:600;cursor:pointer}
+ .chon button[aria-pressed=true]{background:var(--muc);border-color:var(--muc);color:#fff}
+ .hai{display:block;padding:4px 0 0}.hai h2{display:none}
+ .hai section:not(.hien){display:none}
+ .may{border:0;border-radius:0}.may>div{min-height:80vh}
+}
+</style>
+</head>
+<body>
+<div class="soc"></div>
+<div class="dau-trang">
+  <div><h1>Chạy thử thẻ tích điểm</h1><p>Nhận thẻ như khách, rồi cộng điểm như thợ. Khách trong danh sách là ví dụ, những gì điền ở đây chỉ nằm trên máy này.</p></div>
+  <div class="ngay"><b id="hom-nay"></b><button class="nut trang" type="button" id="mai">Sang ngày mai</button><button class="nut trang" type="button" id="lai">Làm lại từ đầu</button></div>
+</div>
+<div class="chon"><button type="button" data-tab="khach" aria-pressed="true">Khách</button><button type="button" data-tab="tho" aria-pressed="false">Thợ</button></div>
+<div class="hai">
+  <section id="khach" class="hien"><h2>Điện thoại của khách</h2><div class="may"><div id="k"></div></div></section>
+  <section id="tho"><h2>Điện thoại của thợ</h2><div class="may"><div id="t"></div></div></section>
+</div>
+<script src="qrcode.js"></script>
+<script src="google-sheet/Code.js"></script>
+<script src="app.js"></script>
+<script>
+{
+  const NGAY = 864e5, $ = s => document.querySelector(s);
+  // Kho thử: thay cho Google Sheet, dùng chung luật ở google-sheet/Code.js
+  const mau = () => {
+    const n = Date.now();
+    return { lech: 0, id: '', ls: [], khach: [['Hương', 24, 6, 1], ['Minh', 31, 8, 3], ['Tuấn', 47, 2, 9], ['Mai', 58, 5, 20]].map(([ten, so, diem, truoc], i) =>
+      ({ id: 'mau0000' + (i + 1) + 'a', ten, sdt: '4917139200' + so, diem, daThuong: 0, tao: n - 90 * NGAY, cuoi: n - truoc * NGAY })) };
+  };
+  let d;
+  try { d = JSON.parse(localStorage.getItem('dd-thu')); } catch {}
+  d = window.claude?.hot?.data?.d || d || mau();
+  const cat = () => { try { localStorage.setItem('dd-thu', JSON.stringify(d)); } catch {} };
+  const kho = {
+    cai: () => MAC_DINH, thuPin: () => 'dung', choTaoThe: () => true,
+    maMoi: () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''),
+    bayGio: () => Date.now() + d.lech * NGAY,
+    ngay: t => new Date(t).toDateString(),
+    tatCa: () => d.khach.map(k => ({ ...k })),
+    timId: id => kho.tatCa().find(k => k.id === id) || null,
+    timSdt: s => kho.tatCa().find(k => k.sdt === s) || null,
+    them: k => { d.khach.push({ ...k }); cat(); },
+    luu: k => { d.khach = d.khach.map(x => x.id === k.id ? { ...k } : x); cat(); },
+    lichSu: id => d.ls.map((x, i) => ({ ...x, i })).filter(x => x.id === id),
+    ghi: x => { d.ls.push(x); cat(); },
+    huy: (x, viec) => { d.ls[x.i].viec = viec; cat(); },
+  };
+  const api = async y => { await new Promise(r => setTimeout(r, 250)); return docKetQua(traLoi(y, kho)); };
+
+  const nhan = () => {
+    const k = kho.timId(d.id);
+    $('[data-tab=khach]').textContent = k ? `Khách (${k.diem} điểm)` : 'Khách';
+    $('#hom-nay').textContent = 'Hôm nay: ' + new Date(kho.bayGio()).toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+  };
+  const khach = trangKhach($('#k'), { api, cai: MAC_DINH, linkTho: () => 'DD HAIR PLAZA - the chay thu', khiMo: id => { d.id = id; cat(); nhan(); }, tuCapNhat: false });
+  const tho = trangTho($('#t'), { api, cai: MAC_DINH, nhoPin: { doc: () => '0', ghi() {} },
+    them: '<button class="nut" type="button" id="quet">Quét thẻ của khách</button><p class="loi" id="bao" role="alert"></p>',
+    khiXong: () => { khach.taiLai(); nhan(); } });
+  const bat = () => { d.id ? khach.mo(d.id) : khach.dangKy(); tho.danhSach(); nhan(); };
+
+  $('#t').addEventListener('click', e => {
+    if (!e.target.closest('#quet')) return;
+    d.id ? tho.xem(d.id) : $('#bao').textContent = 'Khách chưa có thẻ. Hãy nhận thẻ ở điện thoại của khách trước.';
+  });
+  $('#mai').onclick = () => { d.lech++; cat(); nhan(); tho.danhSach(); };
+  $('#lai').onclick = () => { d = mau(); cat(); bat(); };
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('.hai section').forEach(s => s.classList.toggle('hien', s.id === b.dataset.tab));
+    scrollTo(0, 0);
+  });
+  bat();
+  window.claude?.hot?.snapshot?.(() => ({ d }));
+}
+</script>
+</body>
+</html>

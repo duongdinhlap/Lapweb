@@ -21,7 +21,7 @@ module.exports = function taoSheet() {
   };
   const BoiCanh = {
     console: { error() {}, log() {} },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: t => trang[t] || null, insertSheet: tao, getSpreadsheetTimeZone: () => 'Europe/Berlin' }), flush() {} },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: t => trang[t] || null, insertSheet: tao, setSpreadsheetTimeZone() {}, getSpreadsheetTimeZone: () => 'Europe/Prague' }), flush() {} },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: k => nho[k] ?? null, put: (k, v) => { nho[k] = v; } }) },
     Utilities: { getUuid: () => require('crypto').randomUUID(), formatDate: (t, mui) => new Date(t.getTime()).toLocaleDateString('sv-SE', { timeZone: mui }) },

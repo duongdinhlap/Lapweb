@@ -7,21 +7,22 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14234a">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>html,body,#goc{min-height:100dvh}</style>
 </head>
 <body>
 <main id="goc"></main>
 <script src="config.js"></script>
+<script src="chu.js"></script>
 <script src="app.js"></script>
 <script>
 {
   const goc = document.getElementById('goc');
   if (!CAU_HINH.api) goc.innerHTML = '<div class="cot"><h1>Chưa nối với Google Sheet</h1><p>Làm theo các bước trong HUONG-DAN.md.</p></div>';
   else {
-    const t = trangTho(goc, { api: taoApi(CAU_HINH.api), cai: CAU_HINH.cai, nhoPin: nhoMay('dd-pin') });
+    const t = trangTho(goc, { api: taoApi(CAU_HINH.api), cai: CAU_HINH.cai, nhoPin: nhoMay('dd-pin'), nhoTieng: nhoMay('dd-tieng-tho') });
     const id = new URLSearchParams(location.search).get('the');
     // Bỏ mã thẻ khỏi địa chỉ, để tải lại trang không mở nhầm khách cũ
     history.replaceState(null, '', location.pathname);

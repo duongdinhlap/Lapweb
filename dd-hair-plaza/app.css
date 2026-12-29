@@ -73,6 +73,20 @@ button,input{font:inherit;color:inherit}
 .dang-ky .phu,.phu{color:var(--phu)}
 .nho{font-size:14px}
 
+/* đổi tiếng và lưu vào điện thoại */
+.khach,.tho{position:relative}
+.tieng{display:block;margin:0 0 0 auto;min-height:44px;padding:8px 20px;border:0;background:none;color:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tieng+.cot{padding-top:4px}
+.dang-ky .tieng{background:#dbe4f7;width:100%;text-align:right}
+.dang-ky .he{height:180px}.dang-ky .he .the{margin-top:14px}
+.hop-luu{display:grid;gap:12px;padding:18px 18px 8px;border-radius:16px;background:#fff;color:var(--chu)}
+.hop-luu ol{padding-left:22px;display:grid;gap:8px}
+.hop-luu .cho{color:var(--phu)}
+.hop-luu .nut.luu{background:var(--muc);color:#fff;border:0}
+.hop .nut{margin-bottom:14px}
+.bieu svg{vertical-align:-4px}
+.gan-day{margin-bottom:8px}
+
 /* trang thợ */
 .tho{min-height:100%;background:var(--nen);color:var(--chu)}
 .tho header{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--muc);color:#fff}

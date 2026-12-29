@@ -1,16 +1,20 @@
-// Giao diện thẻ tích điểm. Trang khách và trang thợ cùng dùng file này.
+// Giao diện thẻ tích điểm. Trang khách và trang thợ cùng dùng file này. Câu chữ nằm ở chu.js.
 'use strict';
 
 const NET = {
   keo: '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
   qua: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  chia: '<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>',
 };
 const hinh = (ten, co = 24) => `<svg aria-hidden="true" width="${co}" height="${co}" viewBox="0 0 24 24">${NET[ten]}</svg>`;
 const sach = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NGHIENG = [-9, 6, -4, 11, -7, 5, -11, 8];
-const ngayGio = t => new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const xemSdt = s => { const n = s.startsWith('420') ? 3 : 2; return '+' + s.slice(0, n) + ' ' + s.slice(n).replace(/(\d{3})(?=\d{2})/g, "$1 "); };
+const ngayGio = (t, tieng) => new Date(t).toLocaleString(CHU[tieng].ngay, { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const xemSdt = s => { const n = s.startsWith('420') ? 3 : 2; return '+' + s.slice(0, n) + ' ' + s.slice(n).replace(/(\d{3})(?=\d{2})/g, '$1 '); };
 
+const loiMa = ma => Object.assign(new Error(ma), { ma });
+const cauLoi = (e, tieng) => CHU[tieng].loi[e.ma] || CHU[tieng].loi.BAN;
+function docKetQua(kq) { if (kq.loi) throw loiMa(kq.loi); return kq; }
 function taoApi(diaChi) {
   return async y => {
     let kq;
@@ -18,24 +22,20 @@ function taoApi(diaChi) {
       // Gửi dạng chữ thường để Google Apps Script nhận được từ trang web khác
       const r = await fetch(diaChi, { method: 'POST', body: JSON.stringify(y) });
       kq = await r.json();
-    } catch { throw new Error('Không kết nối được. Xem lại mạng rồi thử lại nhé.'); }
+    } catch { throw loiMa('MANG'); }
     return docKetQua(kq);
   };
 }
-function docKetQua(kq) {
-  if (kq.loi) throw Object.assign(new Error(kq.loi), { saiPin: kq.saiPin, tuMayChu: true });
-  return kq;
-}
 
-function veMa(chu) {
+function veMa(chu, nhan = 'QR') {
   const q = qrcode(0, 'M'); q.addData(chu); q.make();
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-  return `<svg role="img" aria-label="Mã QR của thẻ" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
+  return `<svg role="img" aria-label="${sach(nhan)}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
 }
 
-function veThe(the, cai, { ma = '', tuDau = 99 } = {}) {
-  const co = Math.min(the.diem, cai.can);
+function veThe(the, cai, tieng, { ma = '', tuDau = 99 } = {}) {
+  const c = CHU[tieng], co = Math.min(the.diem, cai.can);
   const o = Array.from({ length: cai.can }, (_, i) => {
     const cuoi = i === cai.can - 1;
     if (i < co) return `<i class="co${i >= tuDau ? ' moi' : ''}" style="--x:${NGHIENG[i % 8]}deg">${hinh(cuoi ? 'qua' : 'keo')}</i>`;
@@ -43,72 +43,95 @@ function veThe(the, cai, { ma = '', tuDau = 99 } = {}) {
   }).join('');
   return `<div class="the">
     <div class="the-dau"><div>${hinh('keo')}<span class="ten-tiem">${sach(cai.ten)}</span></div>
-      <div class="phai"><span class="nhan">Số điểm</span><span class="so">${the.diem} / ${cai.can}</span></div></div>
+      <div class="phai"><span class="nhan">${c.diem}</span><span class="so">${the.diem} / ${cai.can}</span></div></div>
     <div class="soc"></div>
-    <div class="dau" style="--cot:${cai.can <= 8 ? 4 : 5}" role="img" aria-label="${the.diem} trên ${cai.can} điểm">${o}</div>
-    <div class="the-chan"><div><span class="nhan">Phần thưởng</span>${sach(cai.thuong)}</div><div class="phai"><span class="nhan">Khách</span>${sach(the.ten)}</div></div>
-    ${ma && `<div class="ma">${ma}Đưa mã cho thợ quét</div>`}
+    <div class="dau" style="--cot:${cai.can <= 8 ? 4 : 5}" role="img" aria-label="${c.diemTren(the.diem, cai.can)}">${o}</div>
+    <div class="the-chan"><div><span class="nhan">${c.thuong}</span>${sach(cai.thuong[tieng])}</div><div class="phai"><span class="nhan">${c.khach}</span>${sach(the.ten)}</div></div>
+    ${ma && `<div class="ma">${ma}${c.duaMa}</div>`}
   </div>`;
 }
 
+const nutTieng = tieng => { const k = tieng === 'cs' ? 'vi' : 'cs'; return `<button class="tieng" type="button" lang="${k}">${CHU[k].tenTieng}</button>`; };
+// Nhớ một giá trị trong bộ nhớ, khi trang không cần nhớ trên điện thoại
+const nhoTam = (v = '') => ({ doc: () => v, ghi: x => { v = x; } });
+
 // Chạy một việc khi bấm nút: khóa nút trong lúc chờ, hiện lỗi nếu có
-async function lam(nut, oLoi, viec) {
+async function lam(nut, oLoi, tieng, viec) {
   const cu = nut.innerHTML;
-  nut.disabled = true; nut.textContent = 'Đang làm…'; oLoi.textContent = '';
+  nut.disabled = true; nut.textContent = CHU[tieng].dangLam; oLoi.textContent = '';
   try { await viec(); }
-  catch (e) { oLoi.textContent = e.message; }
+  catch (e) { if (!e.ma) console.error(e); oLoi.textContent = cauLoi(e, tieng); }
   finally { nut.disabled = false; nut.innerHTML = cu; }
 }
 
 /* ---------- KHÁCH ---------- */
-function trangKhach(goc, { api, cai, linkTho, nho, khiMo = () => {}, tuCapNhat = true }) {
-  let id = null, truoc = null, hen, batDau = 0;
+function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(), nhoLuu = nhoTam(), khiMo = () => {}, tuCapNhat = true }) {
+  let id = null, truoc = null, hen, batDau = 0, luu = null;
+  let tieng = nhoTieng.doc() === 'vi' ? 'vi' : 'cs';
 
-  function dangKy(loi = '') {
-    id = null; clearTimeout(hen);
+  const ganTieng = veLai => {
+    goc.lang = tieng;
+    goc.querySelector('.tieng').onclick = () => { tieng = tieng === 'cs' ? 'vi' : 'cs'; nhoTieng.ghi(tieng); veLai(); };
+  };
+
+  function dangKy(e = null, cu = {}) {
+    const c = CHU[tieng];
+    id = truoc = null; clearTimeout(hen);
     goc.className = 'khach dang-ky';
-    goc.innerHTML = `<div class="he" aria-hidden="true">${veThe({ ten: 'Tên bạn', diem: 0 }, cai)}</div>
+    goc.innerHTML = `${nutTieng(tieng)}<div class="he" aria-hidden="true">${veThe({ ten: c.tenMau, diem: 0 }, cai, tieng)}</div>
     <div class="cot">
-      <div><h1>Thẻ tích điểm</h1><p class="phu">Mỗi lần cắt được 1 điểm. Đủ ${cai.can} điểm được thưởng: ${sach(cai.thuong)}.</p></div>
+      <div><h1>${c.tieuDe}</h1><p class="phu">${sach(c.gioiThieu(cai.can, cai.thuong[tieng]))}</p></div>
       <form novalidate>
-        <label class="o">Tên của bạn<input name="ten" autocomplete="given-name" maxlength="40" required></label>
-        <label class="o">Số điện thoại<input name="sdt" type="tel" autocomplete="tel" maxlength="24" required></label>
-        <div><label class="tich"><input type="checkbox" name="dongy"><span>Tôi đồng ý cho tiệm lưu tên, số điện thoại và ngày tôi đến để tích điểm.</span></label>
-        <label class="tich"><input type="checkbox" name="nhanTin"><span>Tôi muốn nhận tin khuyến mãi (không bắt buộc).</span></label></div>
-        <p class="loi" role="alert">${sach(loi)}</p>
-        <button class="nut">Mở thẻ của tôi</button>
-        <p class="phu nho">Đã có thẻ? Điền đúng tên và số điện thoại cũ là thẻ hiện lại. Muốn xóa thông tin, bạn chỉ cần nói với tiệm.</p>
+        <label class="o">${c.ten}<input name="ten" autocomplete="given-name" maxlength="40" value="${sach(cu.ten)}" required></label>
+        <label class="o">${c.sdt}<input name="sdt" type="tel" autocomplete="tel" maxlength="24" value="${sach(cu.sdt)}" required></label>
+        <div><label class="tich"><input type="checkbox" name="dongy"${cu.dongy ? ' checked' : ''}><span>${c.dongY}</span></label>
+        <label class="tich"><input type="checkbox" name="nhanTin"${cu.nhanTin ? ' checked' : ''}><span>${c.nhanTin}</span></label></div>
+        <p class="loi" role="alert">${e ? cauLoi(e, tieng) : ''}</p>
+        <button class="nut">${c.moThe}</button>
+        <p class="phu nho">${c.daCoThe}</p>
       </form></div>`;
     const f = goc.querySelector('form');
-    f.onsubmit = e => {
-      e.preventDefault();
-      lam(f.querySelector('.nut'), f.querySelector('.loi'), async () => {
-        const kq = await api({ viec: 'mo', ten: f.ten.value, sdt: f.sdt.value, dongy: f.dongy.checked, nhanTin: f.nhanTin.checked });
-        id = kq.the.id; nho?.ghi(id); khiMo(id); truoc = null; batDau = Date.now(); ve(kq); henGio();
+    const doc = () => ({ ten: f.ten.value, sdt: f.sdt.value, dongy: f.dongy.checked, nhanTin: f.nhanTin.checked });
+    ganTieng(() => dangKy(e, doc()));
+    f.onsubmit = ev => {
+      ev.preventDefault();
+      lam(f.querySelector('.nut'), f.querySelector('.loi'), tieng, async () => {
+        const kq = await api({ viec: 'mo', ...doc() });
+        id = kq.the.id; nho.ghi(id); khiMo(id); batDau = Date.now(); ve(kq); scrollTo(0, 0); henGio();
       });
     };
   }
 
-  function ve({ the, cai: c }) {
-    cai = c;
-    const con = cai.can - the.diem, tuDau = truoc && the.diem > truoc.diem ? truoc.diem : 99;
-    const [to, nhoHon] = con <= 0 ? [`Đủ ${cai.can} điểm rồi!`, `Bạn được thưởng: ${cai.thuong}. Đưa mã cho thợ để nhận.`]
-      : the.diem === 0 ? [`Chào ${the.ten}!`, 'Bạn chưa có điểm nào. Đưa mã cho thợ quét sau khi cắt xong.']
-      : [`Bạn có ${the.diem} điểm`, `Còn ${con} điểm nữa là được thưởng: ${cai.thuong}.`];
-    const moHop = goc.querySelector('.hop')?.open;
-    const caiRoi = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-    const tao = /iPhone|iPad/.test(navigator.userAgent);
+  // Hộp "lưu vào điện thoại": nằm trên thẻ cho tới khi khách lưu, sau đó thu gọn xuống dưới
+  function hopLuu(c, gon) {
+    const buoc = (/iPhone|iPad/.test(navigator.userAgent) ? c.luuIphone : c.luuAndroid).map(b => `<li>${b.replace('{chia}', hinh('chia', 20))}</li>`).join('');
+    const ruot = `<p>${c.luuDe}</p>${luu ? `<button class="nut trang luu" type="button">${c.nutLuu}</button>` : `<ol>${buoc}</ol>`}`;
+    return gon ? `<details class="hop"><summary>${c.luu}</summary>${ruot}</details>`
+      : `<section class="hop-luu"><h2>${c.luu}</h2>${ruot}<button class="cho luu-roi" type="button">${c.luuRoi}</button></section>`;
+  }
+
+  function ve({ the, cai: moi }) {
+    cai = moi;
+    const c = CHU[tieng], thuong = cai.thuong[tieng], con = cai.can - the.diem;
+    const tuDau = truoc && the.diem > truoc.diem ? truoc.diem : 99;
+    const [to, nhoHon] = con <= 0 ? c.du(cai.can, thuong) : the.diem === 0 ? c.chuaCo : c.dangCo(the.diem, con, thuong);
+    const daCai = navigator.standalone || matchMedia('(display-mode: standalone)').matches, daLuu = nhoLuu.doc() === '1';
+    const hopMo = goc.querySelector('.hop')?.open;
     goc.className = 'khach';
-    goc.innerHTML = `<div class="cot">
+    goc.innerHTML = `${nutTieng(tieng)}<div class="cot">
       <div class="loi-chao" aria-live="polite"><h1>${sach(to)}</h1><p>${sach(nhoHon)}</p></div>
-      ${veThe(the, cai, { ma: veMa(linkTho(the.id)), tuDau })}
-      ${caiRoi ? '' : `<details class="hop"${moHop ? ' open' : ''}><summary>Lưu thẻ ra màn hình điện thoại</summary>${tao
-        ? '<ol><li>Mở trang này bằng Safari.</li><li>Bấm nút Chia sẻ (ô vuông có mũi tên đi lên).</li><li>Chọn “Thêm vào MH chính” (tiếng Đức: “Zum Home-Bildschirm”).</li></ol>'
-        : '<ol><li>Mở trang này bằng Chrome.</li><li>Bấm nút ba chấm ở góc.</li><li>Chọn “Thêm vào màn hình chính” (tiếng Đức: “Zum Startbildschirm hinzufügen”).</li></ol>'}</details>`}
-      ${the.lichSu.length ? `<div><h2 style="margin-bottom:8px">Những lần gần đây</h2><ul class="nhat-ky">${the.lichSu.map(d =>
-        `<li><span>${d.viec === 'Cộng điểm' ? 'Được 1 điểm' : 'Nhận phần thưởng'}</span><span>${ngayGio(d.luc)}</span></li>`).join('')}</ul></div>` : ''}
-      <button class="cho" type="button">Mở thẻ khác</button></div>`;
-    goc.querySelector('.cho').onclick = () => { nho?.ghi(''); khiMo(''); dangKy(); };
+      ${daCai || daLuu ? '' : hopLuu(c, false)}
+      ${veThe(the, cai, tieng, { ma: veMa(linkTho(the.id), c.maQr), tuDau })}
+      ${!daCai && daLuu ? hopLuu(c, true) : ''}
+      ${the.lichSu.length ? `<div><h2 class="gan-day">${c.ganDay}</h2><ul class="nhat-ky">${the.lichSu.map(d =>
+        `<li><span>${d.viec === 'cong' ? c.duocDiem : c.dungThuong}</span><span>${ngayGio(d.luc, tieng)}</span></li>`).join('')}</ul></div>` : ''}
+      <button class="cho the-khac" type="button">${c.theKhac}</button></div>`;
+    if (hopMo) goc.querySelector('.hop')?.setAttribute('open', '');
+    const veLai = () => ve({ the, cai });
+    ganTieng(veLai);
+    goc.querySelector('.the-khac').onclick = () => { nho.ghi(''); khiMo(''); dangKy(); };
+    goc.querySelector('.luu-roi')?.addEventListener('click', () => { nhoLuu.ghi('1'); veLai(); });
+    goc.querySelector('.luu')?.addEventListener('click', async () => { if (await luu()) { nhoLuu.ghi('1'); if (truoc) ve({ the: truoc, cai }); } });
     truoc = the;
   }
 
@@ -120,8 +143,9 @@ function trangKhach(goc, { api, cai, linkTho, nho, khiMo = () => {}, tuCapNhat =
       if (hoi === id && JSON.stringify(kq.the) !== JSON.stringify(truoc)) ve(kq);
     } catch (e) {
       if (hoi !== id || truoc) return; // đang xem thẻ mà mất mạng thì giữ nguyên thẻ
-      if (e.tuMayChu) { nho?.ghi(''); khiMo(''); return dangKy(e.message); }
-      goc.innerHTML = `<div class="cot"><h1>Chưa mở được thẻ</h1><p>${sach(e.message)}</p><button class="nut trang">Thử lại</button></div>`;
+      if (e.ma === 'KHONG_THAY') { nho.ghi(''); khiMo(''); return dangKy(e); }
+      const c = CHU[tieng];
+      goc.innerHTML = `<div class="cot"><h1>${c.chuaMo}</h1><p>${cauLoi(e, tieng)}</p><button class="nut trang" type="button">${c.thuLai}</button></div>`;
       goc.querySelector('.nut').onclick = () => mo(id);
     }
   }
@@ -134,46 +158,57 @@ function trangKhach(goc, { api, cai, linkTho, nho, khiMo = () => {}, tuCapNhat =
 
   async function mo(ma) {
     id = ma; truoc = null; batDau = Date.now();
-    goc.className = 'khach';
-    goc.innerHTML = '<div class="cot"><p role="status">Đang mở thẻ…</p></div>';
-    await taiLai(); if (truoc) { nho?.ghi(id); henGio(); }
+    goc.className = 'khach'; goc.lang = tieng;
+    goc.innerHTML = `<div class="cot"><p role="status">${CHU[tieng].dangMo}</p></div>`;
+    await taiLai(); if (truoc) { nho.ghi(id); henGio(); }
   }
-  return { mo, dangKy, taiLai };
+  // Điện thoại Android cho phép lưu bằng một nút bấm: ham() trả về true nếu khách đã lưu
+  function choLuu(ham) { luu = ham; if (truoc) ve({ the: truoc, cai }); }
+  return { mo, dangKy: () => dangKy(), taiLai, choLuu };
 }
 
 /* ---------- THỢ ---------- */
-function trangTho(goc, { api, cai, nhoPin, them = '', khiXong = () => {} }) {
-  let pin = nhoPin?.doc() || '', sau = null;
-  goc.className = 'tho';
-  goc.innerHTML = `<div class="soc"></div><header>${hinh('keo')}<b class="ten-tiem">${sach(cai.ten)}</b><span>Dành cho thợ</span></header><div class="cot"></div>`;
-  const cot = goc.querySelector('.cot');
-  const cham = k => `<div class="cham" role="img" aria-label="${k.diem} trên ${cai.can} điểm">${Array.from({ length: cai.can }, (_, i) => `<i${i < k.diem ? ' class="co"' : ''}></i>`).join('')}</div>`;
+function trangTho(goc, { api, cai, nhoPin = nhoTam(), nhoTieng = nhoTam(), them = '', khiXong = () => {} }) {
+  let pin = nhoPin.doc(), dangXem = null, manHinh = () => {};
+  let tieng = nhoTieng.doc() === 'cs' ? 'cs' : 'vi', c, cot;
+
+  function khung() {
+    c = CHU[tieng]; goc.lang = tieng; goc.className = 'tho';
+    goc.innerHTML = `<div class="soc"></div><header>${hinh('keo')}<b class="ten-tiem">${sach(cai.ten)}</b><span>${c.choTho}</span></header>${nutTieng(tieng)}<div class="cot"></div>`;
+    cot = goc.querySelector('.cot');
+    goc.querySelector('.tieng').onclick = () => { tieng = tieng === 'cs' ? 'vi' : 'cs'; nhoTieng.ghi(tieng); khung(); manHinh(); };
+  }
+  khung();
+  const cham = k => `<div class="cham" role="img" aria-label="${c.diemTren(k.diem, cai.can)}">${Array.from({ length: cai.can }, (_, i) => `<i${i < k.diem ? ' class="co"' : ''}></i>`).join('')}</div>`;
+  const veDs = () => { cot.querySelector('.ve').onclick = danhSach; };
 
   async function goi(y) {
     try { const kq = await api({ ...y, pin }); cai = kq.cai; return kq; }
-    catch (e) { if (e.saiPin) { pin = ''; nhoPin?.ghi(''); hoiPin(sau, e.message); } throw e; }
+    catch (e) { if (e.ma === 'SAI_PIN') { pin = ''; nhoPin.ghi(''); hoiPin(dangXem, e); } throw e; }
   }
-  function hoiPin(tiep, loi = '') {
-    sau = tiep;
-    cot.innerHTML = `<form class="phieu" novalidate><h1>Nhập mã&nbsp;PIN của tiệm</h1><p class="phu">Chỉ cần nhập một lần trên điện thoại này.</p>
-      <label class="o">Mã PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20"></label>
-      <p class="loi" role="alert">${sach(loi)}</p><button class="nut">Vào</button></form>`;
+  function hoiPin(tiep, loi) {
+    manHinh = () => hoiPin(tiep);
+    dangXem = tiep;
+    cot.innerHTML = `<form class="phieu" novalidate><h1>${c.nhapPin}</h1><p class="phu">${c.motLan}</p>
+      <label class="o">${c.pin}<input name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20"></label>
+      <p class="loi" role="alert">${loi ? cauLoi(loi, tieng) : ''}</p><button class="nut">${c.vao}</button></form>`;
     const f = cot.querySelector('form');
     f.onsubmit = e => {
       e.preventDefault();
-      lam(f.querySelector('.nut'), f.querySelector('.loi'), async () => {
+      lam(f.querySelector('.nut'), f.querySelector('.loi'), tieng, async () => {
         const kq = await api({ viec: 'pin', pin: f.pin.value });
-        cai = kq.cai; pin = f.pin.value; nhoPin?.ghi(pin); tiep ? xem(tiep) : danhSach();
+        cai = kq.cai; pin = f.pin.value; nhoPin.ghi(pin); tiep ? xem(tiep) : danhSach();
       });
     };
   }
   function danhSach() {
-    sau = null;
+    manHinh = danhSach;
+    dangXem = null;
     if (!pin) return hoiPin(null);
-    cot.innerHTML = `<div><h1>Khách của tiệm</h1><p class="phu">Mở camera điện thoại, quét mã trên thẻ của khách. Hoặc tìm ở đây:</p></div>${them}
-      <label class="o">Tìm khách<input type="search" placeholder="Tên hoặc số điện thoại"></label>
-      <p class="loi" role="alert"></p><p class="phu dem" role="status">Đang tải…</p><ul class="ds" hidden></ul>`;
-    const oTim = cot.querySelector('input'), ul = cot.querySelector('.ds'), dem = cot.querySelector('.dem'), loi = cot.querySelector('.loi');
+    cot.innerHTML = `<div><h1>${c.khachTiem}</h1><p class="phu">${c.cachQuet}</p></div>${them}
+      <label class="o">${c.tim}<input type="search" placeholder="${c.timMau}"></label>
+      <p class="loi loi-ds" role="alert"></p><p class="phu dem" role="status">${c.dangTai}</p><ul class="ds" hidden></ul>`;
+    const oTim = cot.querySelector('input'), ul = cot.querySelector('.ds'), dem = cot.querySelector('.dem'), loi = cot.querySelector('.loi-ds');
     let hen, luot = 0;
     const tim = async () => {
       const l = ++luot;
@@ -181,42 +216,44 @@ function trangTho(goc, { api, cai, nhoPin, them = '', khiXong = () => {} }) {
         const kq = await goi({ viec: 'ds', tim: oTim.value });
         if (l !== luot || !ul.isConnected) return;
         loi.textContent = '';
-        dem.textContent = kq.tong ? `${kq.tong} khách${kq.tong > kq.ds.length ? `, đang hiện ${kq.ds.length} khách đến gần đây nhất` : ''}` : 'Không có khách nào.';
+        dem.textContent = kq.tong ? c.dem(kq.tong, kq.ds.length) : c.khongCo;
         ul.hidden = !kq.tong;
-        ul.innerHTML = kq.ds.map(k => `<li><button type="button" data-id="${sach(k.id)}"><b>${sach(k.ten)}</b><small>${sach(xemSdt(k.sdt))}</small><span class="diem">${k.du ? '<span class="du">Được thưởng</span>' : `${k.diem} / ${cai.can}`}</span></button></li>`).join('');
-      } catch (e) { if (loi.isConnected) { dem.textContent = ''; loi.textContent = e.message; } }
+        ul.innerHTML = kq.ds.map(k => `<li><button type="button" data-id="${sach(k.id)}"><b>${sach(k.ten)}</b><small>${sach(xemSdt(k.sdt))}</small><span class="diem">${k.du ? `<span class="du">${c.coThuong}</span>` : `${k.diem} / ${cai.can}`}</span></button></li>`).join('');
+      } catch (e) { if (loi.isConnected) { dem.textContent = ''; loi.textContent = cauLoi(e, tieng); } }
     };
     oTim.oninput = () => { clearTimeout(hen); hen = setTimeout(tim, 350); };
     ul.onclick = e => { const b = e.target.closest('button'); if (b) xem(b.dataset.id); };
     tim();
   }
   async function xem(id) {
-    sau = id;
+    manHinh = () => xem(id);
+    dangXem = id;
     if (!pin) return hoiPin(id);
-    cot.innerHTML = '<p role="status">Đang mở thẻ của khách…</p>';
+    cot.innerHTML = `<p role="status">${c.dangMo}</p>`;
     try { phieu((await goi({ viec: 'xem', id })).khach); }
-    catch (e) { if (!e.saiPin) { cot.innerHTML = `<div class="phieu"><p class="loi" role="alert">${sach(e.message)}</p><button class="nut" type="button">Về danh sách khách</button></div>`; cot.querySelector('.nut').onclick = danhSach; } }
+    catch (e) { if (e.ma !== 'SAI_PIN') { cot.innerHTML = `<div class="phieu"><p class="loi" role="alert">${cauLoi(e, tieng)}</p><button class="nut ve" type="button">${c.veDs}</button></div>`; veDs(); } }
   }
   function phieu(k) {
+    manHinh = () => phieu(k);
     cot.innerHTML = `<div class="phieu"><div><h1>${sach(k.ten)}</h1><p class="phu">${sach(xemSdt(k.sdt))}</p></div>
-      ${cham(k)}<p><b>${k.diem} / ${cai.can} điểm</b>${k.cuoi ? `<br><span class="phu">Lần cuối: ${ngayGio(k.cuoi)}</span>` : ''}</p>
-      ${k.du ? `<p>Khách được thưởng: <b>${sach(cai.thuong)}</b></p>` : ''}
+      ${cham(k)}<p><b>${c.diemTren(k.diem, cai.can)}</b>${k.cuoi ? `<br><span class="phu">${c.lanCuoi} ${ngayGio(k.cuoi, tieng)}</span>` : ''}</p>
+      ${k.du ? `<p>${c.duocThuong} <b>${sach(cai.thuong[tieng])}</b></p>` : ''}
       <p class="loi" role="alert"></p>
-      ${k.du ? '<button class="nut xanh" type="button" data-v="doi">Dùng phần thưởng</button>' : '<button class="nut" type="button" data-v="cong">Cộng 1 điểm</button>'}
-      <button class="nut trang ve" type="button">Về danh sách khách</button></div>`;
-    cot.querySelector('.ve').onclick = danhSach;
-    const nut = cot.querySelector('[data-v]');
-    nut.onclick = () => lam(nut, cot.querySelector('.loi'), async () => { const v = nut.dataset.v; xong((await goi({ viec: v, id: k.id })).khach, v); });
+      ${k.du ? `<button class="nut xanh" type="button" data-v="doi">${c.nutDoi}</button>` : `<button class="nut" type="button" data-v="cong">${c.nutCong}</button>`}
+      <button class="nut trang ve" type="button">${c.veDs}</button></div>`;
+    veDs();
+    const nut = cot.querySelector('[data-v]'), v = nut.dataset.v;
+    nut.onclick = () => lam(nut, cot.querySelector('.loi'), tieng, async () => { const kq = await goi({ viec: v, id: k.id }); khiXong(kq.khach); xong(kq.khach, v); });
   }
   function xong(k, viec) {
-    khiXong(k);
+    manHinh = () => xong(k, viec);
     cot.innerHTML = `<div class="xong"><div class="tron">${hinh(viec === 'cong' ? 'keo' : 'qua', 78)}</div>
-      <h1 role="status">${viec === 'cong' ? 'Đã cộng điểm!' : 'Đã dùng phần thưởng!'}</h1><p>${sach(k.ten)} có ${k.diem} / ${cai.can} điểm${k.du ? `.<br>Lần tới được thưởng: ${sach(cai.thuong)}` : ''}</p>${cham(k)}
+      <h1 role="status">${viec === 'cong' ? c.daCong : c.daDoi}</h1><p>${sach(c.coDiem(k.ten, k.diem, cai.can))}${k.du ? `<br>${c.lanToi} ${sach(cai.thuong[tieng])}` : ''}</p>${cham(k)}
       <p class="loi" role="alert" style="color:#fff"></p>
-      <button class="nut trang ve" type="button">Khách tiếp theo</button><button class="cho" type="button">Bấm nhầm, hoàn tác</button></div>`;
-    cot.querySelector('.ve').onclick = danhSach;
+      <button class="nut trang ve" type="button">${c.tiepTheo}</button><button class="cho" type="button">${c.hoan}</button></div>`;
+    veDs();
     const h = cot.querySelector('.cho');
-    h.onclick = () => lam(h, cot.querySelector('.loi'), async () => { const kq = await goi({ viec: 'hoan', id: k.id }); khiXong(kq.khach); phieu(kq.khach); });
+    h.onclick = () => lam(h, cot.querySelector('.loi'), tieng, async () => { const kq = await goi({ viec: 'hoan', id: k.id }); khiXong(kq.khach); phieu(kq.khach); });
   }
   return { danhSach, xem };
 }

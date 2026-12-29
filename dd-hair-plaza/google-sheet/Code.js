@@ -9,14 +9,15 @@
 
 /* ===== PHẦN 1: LUẬT CỦA THẺ ===== */
 
-var MAC_DINH = { ten: 'DD HAIR PLAZA', can: 8, thuong: 'Cắt tóc miễn phí', toiDa: 1, maNuoc: '49' };
+var MAC_DINH = { ten: 'DD HAIR PLAZA', can: 8, thuong: { cs: 'Střih zdarma', vi: 'Cắt tóc miễn phí' }, toiDa: 1, maNuoc: '420' };
 var CONG = 'Cộng điểm', THUONG = 'Dùng thưởng', HUY = ' (đã hủy)';
 
-function baoLoi(chu) { var e = new Error(chu); e.choKhach = true; throw e; }
+// Chỉ trả về tên lỗi. Câu chữ tiếng Séc và tiếng Việt nằm ở app.js
+function baoLoi(ma) { var e = new Error(ma); e.ma = ma; throw e; }
 
 function gonChu(s, dai) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, dai); }
 
-// "0176 123" , "+49 176 123", "0049176123" đều thành "49176123"
+// "777 123 456", "+420 777 123 456", "00420777123456" đều thành "420777123456"
 function chuanSdt(s, maNuoc) {
   s = String(s == null ? '' : s).trim();
   var so = s.replace(/\D/g, '');
@@ -41,15 +42,15 @@ function xuLy(y, kho) {
   if (y.viec === 'mo') {
     var ten = gonChu(y.ten, 40).replace(/^[=+\-@']+/, '').trim();
     var sdt = chuanSdt(y.sdt, cai.maNuoc);
-    if (!ten) baoLoi('Bạn điền tên giúp tiệm nhé.');
-    if (sdt.length < 9 || sdt.length > 15) baoLoi('Số điện thoại chưa đúng, bạn xem lại nhé.');
+    if (!ten) baoLoi('THIEU_TEN');
+    if (sdt.length < 9 || sdt.length > 15) baoLoi('SDT_SAI');
     var cu = kho.timSdt(sdt);
     if (cu) {
-      if (khongDau(cu.ten) !== khongDau(ten)) baoLoi('Số này đã có thẻ với tên khác. Bạn nhờ thợ mở thẻ giúp nhé.');
+      if (khongDau(cu.ten) !== khongDau(ten)) baoLoi('TEN_KHAC');
       return { cai: chung, the: theChoKhach(cu, kho) };
     }
-    if (!y.dongy) baoLoi('Bạn tích vào ô đồng ý lưu thông tin để nhận thẻ nhé.');
-    if (!kho.choTaoThe()) baoLoi('Đang có quá nhiều người đăng ký. Bạn thử lại sau ít phút nhé.');
+    if (!y.dongy) baoLoi('CHUA_DONG_Y');
+    if (!kho.choTaoThe()) baoLoi('QUA_DONG');
     var moi = { id: kho.maMoi(), ten: ten, sdt: sdt, diem: 0, daThuong: 0, tao: kho.bayGio(), cuoi: '', nhanTin: !!y.nhanTin };
     kho.them(moi);
     return { cai: chung, moi: true, the: theChoKhach(moi, kho) };
@@ -57,10 +58,10 @@ function xuLy(y, kho) {
   if (y.viec === 'the') return { cai: chung, the: theChoKhach(timThe(y.id, kho), kho) };
 
   // --- Thợ dùng, phải có PIN ---
-  if (['pin', 'ds', 'xem', 'cong', 'doi', 'hoan'].indexOf(y.viec) < 0) baoLoi('Không hiểu yêu cầu.');
+  if (['pin', 'ds', 'xem', 'cong', 'doi', 'hoan'].indexOf(y.viec) < 0) baoLoi('YEU_CAU_LA');
   var pin = kho.thuPin(String(y.pin == null ? '' : y.pin));
-  if (pin === 'khoa') baoLoi('Nhập sai quá nhiều lần. Đợi 10 phút rồi thử lại.');
-  if (pin !== 'dung') { var e = new Error('Mã PIN chưa đúng.'); e.choKhach = true; e.saiPin = true; throw e; }
+  if (pin === 'khoa') baoLoi('KHOA_PIN');
+  if (pin !== 'dung') baoLoi('SAI_PIN');
 
   if (y.viec === 'pin') return { cai: chung };
   if (y.viec === 'ds') {
@@ -74,21 +75,21 @@ function xuLy(y, kho) {
 
   var k = timThe(y.id, kho), nk = kho.lichSu(k.id);
   if (y.viec === 'cong') {
-    if (k.diem >= cai.can) baoLoi('Thẻ đã đủ ' + cai.can + ' điểm. Bấm "Dùng phần thưởng" trước nhé.');
+    if (k.diem >= cai.can) baoLoi('DU_ROI');
     var nay = kho.ngay(kho.bayGio());
     var daCong = nk.filter(function (d) { return d.viec === CONG && kho.ngay(d.luc) === nay; }).length;
-    if (daCong >= cai.toiDa) baoLoi('Hôm nay thẻ này đã được cộng ' + daCong + ' điểm rồi.');
+    if (daCong >= cai.toiDa) baoLoi('HOM_NAY');
     ghi(k, k.diem + 1, CONG, kho);
   }
   if (y.viec === 'doi') {
-    if (k.diem < cai.can) baoLoi('Thẻ chưa đủ điểm để nhận thưởng.');
+    if (k.diem < cai.can) baoLoi('CHUA_DU');
     k.daThuong += 1;
     ghi(k, k.diem - cai.can, THUONG, kho);
   }
   if (y.viec === 'hoan') {
     var con = nk.filter(function (d) { return d.viec === CONG || d.viec === THUONG; });
     var cuoi = con[con.length - 1];
-    if (!cuoi || kho.ngay(cuoi.luc) !== kho.ngay(kho.bayGio())) baoLoi('Hôm nay không có gì để hoàn tác.');
+    if (!cuoi || kho.ngay(cuoi.luc) !== kho.ngay(kho.bayGio())) baoLoi('KHONG_HOAN');
     if (cuoi.viec === THUONG) k.daThuong = Math.max(0, k.daThuong - 1);
     k.diem = cuoi.truoc;
     k.cuoi = con.length > 1 ? con[con.length - 2].luc : '';
@@ -108,7 +109,7 @@ function ghi(k, diem, viec, kho) {
 
 function timThe(id, kho) {
   var k = /^[a-z0-9]{8,40}$/.test(String(id)) && kho.timId(String(id));
-  if (!k) baoLoi('Không tìm thấy thẻ này.');
+  if (!k) baoLoi('KHONG_THAY');
   return k;
 }
 
@@ -117,7 +118,7 @@ function theChoKhach(k, kho) {
   var nk = kho.lichSu(k.id).filter(function (d) { return d.viec === CONG || d.viec === THUONG; });
   return {
     id: k.id, ten: k.ten, diem: k.diem, daThuong: k.daThuong,
-    lichSu: nk.slice(-10).reverse().map(function (d) { return { luc: d.luc, viec: d.viec, sau: d.sau }; })
+    lichSu: nk.slice(-10).reverse().map(function (d) { return { luc: d.luc, viec: d.viec === CONG ? 'cong' : 'doi' }; })
   };
 }
 
@@ -128,9 +129,9 @@ function theChoTho(k, cai) {
 function traLoi(y, kho) {
   try { return xuLy(y, kho); }
   catch (e) {
-    if (e.choKhach) return { loi: e.message, saiPin: !!e.saiPin };
-    if (typeof console !== 'undefined') console.error(e);
-    return { loi: 'Hệ thống đang bận, thử lại sau ít giây nhé.' };
+    if (e.ma) return { loi: e.ma };
+    console.error(e);
+    return { loi: 'BAN' };
   }
 }
 
@@ -142,6 +143,7 @@ var COT_LS = ['Thời gian', 'Mã thẻ', 'Tên', 'Việc', 'Điểm trước', 
 // CHẠY HÀM NÀY MỘT LẦN: tạo các trang trong Sheet và mã PIN ngẫu nhiên
 function caiDat() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone('Europe/Prague'); // để "mỗi ngày 1 điểm" tính theo giờ Séc
   taoTrang(ss, 'Khách', COT_KHACH);
   taoTrang(ss, 'Lịch sử', COT_LS);
   if (!ss.getSheetByName('Cài đặt')) {
@@ -150,9 +152,10 @@ function caiDat() {
     [['Mã PIN của thợ', "'" + pin, 'Thợ nhập một lần trên điện thoại. Đổi số ở đây là đổi PIN.'],
      ['Tên tiệm', MAC_DINH.ten, ''],
      ['Đủ mấy điểm được thưởng', MAC_DINH.can, 'Từ 3 đến 20'],
-     ['Phần thưởng', MAC_DINH.thuong, ''],
+     ['Phần thưởng (tiếng Séc)', MAC_DINH.thuong.cs, 'Khách thấy dòng này trên thẻ'],
+     ['Phần thưởng (tiếng Việt)', MAC_DINH.thuong.vi, ''],
      ['Tối đa mấy điểm mỗi ngày', MAC_DINH.toiDa, 'Tránh bấm nhầm hai lần'],
-     ['Mã nước điện thoại', "'" + MAC_DINH.maNuoc, 'Đức 49, Séc 420, Áo 43']
+     ['Mã nước điện thoại', "'" + MAC_DINH.maNuoc, 'Séc 420, Đức 49, Áo 43']
     ].forEach(function (d) { s.appendRow(d); });
   }
 }
@@ -176,7 +179,7 @@ function doPost(e) {
     SpreadsheetApp.flush();
   } catch (loi) {
     console.error(loi);
-    kq = { loi: loi.choKhach ? loi.message : 'Hệ thống đang bận, thử lại sau ít giây nhé.' };
+    kq = { loi: loi.ma || 'BAN' };
   } finally {
     khoa.releaseLock();
   }
@@ -186,7 +189,7 @@ function doPost(e) {
 function khoSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sK = ss.getSheetByName('Khách'), sL = ss.getSheetByName('Lịch sử'), sC = ss.getSheetByName('Cài đặt');
-  if (!sK || !sL || !sC) baoLoi('Chưa chạy hàm caiDat trong Google Sheet.');
+  if (!sK || !sL || !sC) baoLoi('CHUA_CAI');
   var nho = CacheService.getScriptCache(), mui = ss.getSpreadsheetTimeZone();
   var ms = function (v) { return v instanceof Date ? v.getTime() : ''; };
   var ngayGio = function (v) { return v ? new Date(v) : ''; };
@@ -207,7 +210,7 @@ function khoSheet() {
       return {
         ten: String(caiTho['Tên tiệm'] || MAC_DINH.ten),
         can: so(caiTho['Đủ mấy điểm được thưởng'], 3, 20, MAC_DINH.can),
-        thuong: String(caiTho['Phần thưởng'] || MAC_DINH.thuong),
+        thuong: { cs: String(caiTho['Phần thưởng (tiếng Séc)'] || MAC_DINH.thuong.cs), vi: String(caiTho['Phần thưởng (tiếng Việt)'] || MAC_DINH.thuong.vi) },
         toiDa: so(caiTho['Tối đa mấy điểm mỗi ngày'], 1, 20, MAC_DINH.toiDa),
         maNuoc: String(caiTho['Mã nước điện thoại'] || '').replace(/\D/g, '') || MAC_DINH.maNuoc
       };

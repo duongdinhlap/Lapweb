@@ -1,36 +1,44 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thẻ DD HAIR PLAZA</title>
+<title>DD HAIR PLAZA – věrnostní karta</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14234a">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DD HAIR">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>html,body,#goc{min-height:100dvh}</style>
 </head>
 <body>
 <main id="goc"></main>
-<noscript>Trang này cần bật JavaScript để hiện thẻ.</noscript>
+<noscript>Pro zobrazení karty prosím zapněte JavaScript.</noscript>
 <script src="qrcode.js"></script>
 <script src="config.js"></script>
+<script src="chu.js"></script>
 <script src="app.js"></script>
 <script>
 {
+  // Android: manifest cho phép lưu thẻ bằng một nút bấm. iPhone thì không dùng, vì iPhone cần lưu đúng địa chỉ có mã thẻ.
+  if (!/iPhone|iPad/.test(navigator.userAgent)) document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
+
   const goc = document.getElementById('goc'), nho = nhoMay('dd-the'), q = new URLSearchParams(location.search);
-  if (!CAU_HINH.api) goc.innerHTML = '<div class="cot"><h1>Thẻ đang được cài đặt</h1><p>Tiệm sẽ mở thẻ tích điểm trong thời gian tới.</p></div>';
+  if (!CAU_HINH.api) goc.innerHTML = `<div class="cot"><h1>${CHU.cs.chuaXong[0]}</h1><p>${CHU.cs.chuaXong[1]}</p></div>`;
   else {
     const t = trangKhach(goc, {
-      api: taoApi(CAU_HINH.api), cai: CAU_HINH.cai, nho,
+      api: taoApi(CAU_HINH.api), cai: CAU_HINH.cai, nho, nhoTieng: nhoMay('dd-tieng'), nhoLuu: nhoMay('dd-luu'),
       linkTho: id => new URL('tiem.html?the=' + id, location.href.split('?')[0]).href,
       // Giữ mã thẻ trên địa chỉ, để khi lưu ra màn hình chính thì mở đúng thẻ này
       khiMo: id => history.replaceState(null, '', location.pathname + (id ? '?the=' + id : '')),
+    });
+    addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      t.choLuu(async () => { await e.prompt(); t.choLuu(null); return (await e.userChoice).outcome === 'accepted'; });
     });
     const id = q.get('the') || nho.doc();
     if (id) { history.replaceState(null, '', location.pathname + '?the=' + encodeURIComponent(id)); t.mo(id); } else t.dangKy();

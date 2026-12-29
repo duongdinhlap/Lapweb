@@ -1,11 +1,21 @@
 # Thẻ tích điểm DD HAIR PLAZA
 
-Khách quét mã QR ở quầy, điền tên và số điện thoại là có thẻ. Khách mở thẻ lúc nào cũng thấy mình có bao nhiêu điểm.
+Khách quét mã QR ở quầy bằng camera điện thoại, một trang web tiếng Séc mở ra. Khách điền tên và số điện thoại là có thẻ, rồi lưu thẻ ra màn hình chính.
+Khách không cần tài khoản và không cài app nào. Mở thẻ lúc nào cũng thấy mình có bao nhiêu điểm.
 Thợ quét mã trên thẻ, bấm **Cộng 1 điểm**. Đủ 8 điểm thì được cắt tóc miễn phí. Dữ liệu nằm trong Google Sheet của tiệm.
 
-## Cài đặt (làm một lần, khoảng 10 phút, dùng máy tính)
+## Cài đặt (làm một lần)
 
-### A. Google Sheet
+### A. Bật trang web (GitHub Pages, miễn phí)
+1. Mở https://github.com/duongdinhlap/Lapweb/settings/pages
+2. **Source**: Deploy from a branch.
+3. **Branch**: chọn `claude/elegant-knuth-6ggpwo`, thư mục `/ (root)`, bấm **Save**.
+4. Đợi vài phút rồi mở bằng điện thoại: https://duongdinhlap.github.io/Lapweb/dd-hair-plaza/thu.html
+   Đây là bản chạy thử, chưa cần Google Sheet.
+
+Đừng xóa nhánh này khi trang đang chạy.
+
+### B. Google Sheet (lưu khách và điểm)
 1. Đăng nhập Gmail của tiệm, mở https://sheets.new và đặt tên file là `Khách DD HAIR PLAZA`.
 2. Chọn **Tiện ích mở rộng > Apps Script**. Xóa hết chữ có sẵn.
 3. Mở file [google-sheet/Code.js](google-sheet/Code.js), copy toàn bộ, dán vào rồi bấm **Lưu**.
@@ -18,13 +28,16 @@ Thợ quét mã trên thẻ, bấm **Cộng 1 điểm**. Đủ 8 điểm thì đ
 7. Bấm **Triển khai**, copy địa chỉ kết thúc bằng `/exec`.
 8. Dán địa chỉ đó vào dòng `api: ''` trong file [config.js](config.js) (hoặc gửi cho Claude dán giúp).
 
-### B. Trang web (GitHub Pages, miễn phí)
-1. Vào kho GitHub > **Settings > Pages**.
-2. **Source**: Deploy from a branch. Chọn nhánh có thư mục này, thư mục `/ (root)`, bấm **Save**.
-3. Sau vài phút trang chạy ở `https://duongdinhlap.github.io/Lapweb/dd-hair-plaza/`.
-
 ### C. In bảng QR
-Mở `…/dd-hair-plaza/bang-quay.html`, bấm **In bảng này**. Mã QR tự đúng theo địa chỉ trang web.
+Làm sau khi xong A và B. Mở https://duongdinhlap.github.io/Lapweb/dd-hair-plaza/bang-quay.html và bấm **In bảng này**.
+Trước khi in nhiều, lấy điện thoại quét thử mã trên bảng.
+
+## Khách lưu thẻ vào điện thoại
+Thẻ tự chỉ cách làm bằng tiếng Séc. Nếu khách hỏi, thợ giúp như sau:
+- **Android (Chrome):** bấm nút **Uložit do telefonu**. Nếu không thấy nút, bấm dấu ba chấm > **Přidat na plochu**.
+- **iPhone (Safari):** bấm **Sdílet** (Chia sẻ) > **Přidat na plochu**. Apple không cho trang web làm nút lưu một chạm.
+
+Sau đó trên màn hình có biểu tượng kéo **DD HAIR**, bấm vào là thấy số điểm.
 
 ## Dùng hằng ngày
 - **Thợ:** mở camera điện thoại, quét mã trên thẻ khách. Lần đầu nhập PIN, các lần sau khỏi nhập.
@@ -34,7 +47,7 @@ Mở `…/dd-hair-plaza/bang-quay.html`, bấm **In bảng này**. Mã QR tự �
 
 ## Sửa trong Google Sheet
 - Trang **Cài đặt**: đổi PIN, số điểm cần đủ, phần thưởng, số điểm tối đa mỗi ngày. Đổi xong có hiệu lực ngay.
-  Bảng ở quầy ghi "Cắt 8 lần, tặng 1 lần", nếu đổi số thì sửa cả `bang-quay.html`.
+  Bảng ở quầy ghi "Každý 9. střih zdarma", nếu đổi số điểm thì sửa cả `bang-quay.html`.
 - Trang **Khách**: sửa cột **Điểm** nếu cần. Khách muốn xóa thông tin thì xóa dòng của khách ở **Khách** và ở **Lịch sử**.
 - Đừng đổi tên 3 trang và đừng đổi thứ tự các cột.
 
@@ -43,7 +56,9 @@ Mở `…/dd-hair-plaza/bang-quay.html`, bấm **In bảng này**. Mã QR tự �
 |---|---|
 | `index.html` | Trang của khách |
 | `tiem.html` | Trang của thợ |
-| `bang-quay.html` | Bảng QR để in |
+| `bang-quay.html` | Bảng QR để in (tiếng Séc, đổi được sang tiếng Việt) |
+| `chu.js` | Mọi câu chữ tiếng Séc và tiếng Việt |
+| `manifest.webmanifest`, `icon-*.png` | Tên và biểu tượng khi lưu vào điện thoại |
 | `thu.html` | Bản chạy thử, không cần Google Sheet |
 | `google-sheet/Code.js` | Luật cộng điểm, đọc và ghi Google Sheet |
 | `kiem-tra/` | Bài kiểm tra: `node --test dd-hair-plaza/kiem-tra/luat.test.js` |

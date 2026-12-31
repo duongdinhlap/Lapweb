@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DD HAIR PLAZA – ochrana údajů a kontakt</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14234a">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+<style>
+header{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--muc);color:#fff}
+.van{max-width:620px;margin:0 auto;padding:4px 20px 48px;display:grid;gap:26px}
+.van h1{font-size:30px}
+.van section{display:grid;gap:8px}
+.van ul{padding-left:20px;display:grid;gap:6px}
+.van a{color:inherit;overflow-wrap:anywhere}
+.van .nut{width:max-content;max-width:100%}
+</style>
+</head>
+<body>
+<div class="soc"></div>
+<header><b class="ten-tiem">DD HAIR PLAZA</b></header>
+<button class="tieng" type="button"></button>
+<main class="van"></main>
+<script src="config.js"></script>
+<script>
+{
+  const t = CAU_HINH.tiem, nho = nhoMay('dd-tieng');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mail = t.email ? `<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>` : '';
+  const uoou = '<a href="https://uoou.gov.cz" rel="noopener">uoou.gov.cz</a>';
+  const VAN = {
+    cs: {
+      doi: 'Tiếng Việt', ve: 'Zpět na kartu', tieuDe: 'Ochrana údajů a kontakt',
+      muc: [
+        ['Kdo kartu provozuje', [`<b>${esc(t.chu)}</b>, IČO ${esc(t.ico)}`, `Sídlo: ${esc(t.diaChi)}`, 'Fyzická osoba zapsaná v živnostenském rejstříku.', `Provozovna: DD HAIR PLAZA, ${esc(t.tiem)}`, mail && `E-mail: ${mail}`]],
+        ['Jaké údaje ukládáme', ['Vaše jméno, telefonní číslo, body na kartě, data návštěv a využité odměny. Také to, zda chcete dostávat novinky.']],
+        ['Proč je ukládáme', ['Abychom mohli vést vaši věrnostní kartu. Děláme to na základě souhlasu, který dáváte při založení karty. Karta je dobrovolná a ostříháme vás i bez ní.', 'Novinky a akce posíláme jen tomu, kdo to sám zaškrtl.']],
+        ['Jak dlouho', ['Dokud kartu používáte, nejdéle 2 roky od poslední návštěvy. Pokud souhlas odvoláte, údaje smažeme dříve.']],
+        ['Kdo se k nim dostane', ['Personál salonu. Údaje jsou uložené ve službě Google (Google Ireland Limited) a stránku provozujeme přes Cloudflare, Inc., která při načtení stránky zpracuje i vaši IP adresu. Tyto společnosti mohou údaje zpracovávat i mimo EU se zárukami podle GDPR.', 'Údaje neprodáváme.']],
+        ['Co si pamatuje váš telefon', ['Jen číslo vaší karty, zvolený jazyk a to, jestli jste si kartu uložili. Reklamní ani sledovací cookies nepoužíváme.']],
+        ['Vaše práva', ['Kdykoli můžete:', ['zjistit, jaké údaje o vás máme, a dostat jejich kopii', 'nechat je opravit nebo smazat', 'požádat o omezení zpracování nebo o přenos údajů', 'odvolat souhlas, aniž by to ovlivnilo dřívější zpracování'], `Stačí to říct v salonu nebo napsat na ${mail || 'adresu sídla'}. Stížnost můžete podat u Úřadu pro ochranu osobních údajů, ${uoou}.`]],
+      ],
+    },
+    vi: {
+      doi: 'Čeština', ve: 'Về thẻ của tôi', tieuDe: 'Bảo vệ dữ liệu và liên hệ',
+      muc: [
+        ['Ai quản lý thẻ này', [`<b>${esc(t.chu)}</b>, IČO ${esc(t.ico)}`, `Địa chỉ đăng ký: ${esc(t.diaChi)}`, 'Cá nhân kinh doanh, đăng ký trong sổ živnostenský rejstřík.', `Tiệm: DD HAIR PLAZA, ${esc(t.tiem)}`, mail && `Email: ${mail}`]],
+        ['Tiệm lưu những gì', ['Tên, số điện thoại, số điểm, những ngày bạn đến và phần thưởng đã dùng. Cả việc bạn có muốn nhận tin khuyến mãi hay không.']],
+        ['Lưu để làm gì', ['Để giữ thẻ tích điểm cho bạn, dựa trên sự đồng ý của bạn khi mở thẻ. Thẻ là tự nguyện, không có thẻ bạn vẫn cắt tóc bình thường.', 'Tin khuyến mãi chỉ gửi cho người đã tự tích chọn.']],
+        ['Lưu bao lâu', ['Trong lúc bạn còn dùng thẻ, lâu nhất là 2 năm kể từ lần đến cuối. Bạn rút lại đồng ý thì tiệm xóa sớm hơn.']],
+        ['Ai xem được', ['Nhân viên của tiệm. Dữ liệu nằm trên dịch vụ của Google (Google Ireland Limited), trang web chạy qua Cloudflare, Inc., bên này cũng xử lý địa chỉ IP khi bạn mở trang. Các công ty này có thể xử lý dữ liệu ngoài EU với các bảo đảm theo GDPR.', 'Tiệm không bán dữ liệu.']],
+        ['Điện thoại của bạn nhớ gì', ['Chỉ mã thẻ, ngôn ngữ đã chọn và việc bạn đã lưu thẻ hay chưa. Không có cookie quảng cáo hay theo dõi.']],
+        ['Quyền của bạn', ['Bất cứ lúc nào bạn cũng có thể:', ['hỏi tiệm đang lưu gì về bạn và nhận một bản sao', 'yêu cầu sửa hoặc xóa', 'yêu cầu hạn chế xử lý hoặc chuyển dữ liệu', 'rút lại đồng ý, việc này không ảnh hưởng đến những gì đã xử lý trước đó'], `Bạn chỉ cần nói với tiệm hoặc viết tới ${mail || 'địa chỉ đăng ký ở trên'}. Bạn có thể khiếu nại tới cơ quan bảo vệ dữ liệu của Séc, ${uoou}.`]],
+      ],
+    },
+  };
+  const ve = tieng => {
+    const v = VAN[tieng], nut = document.querySelector('.tieng');
+    document.documentElement.lang = tieng;
+    nut.textContent = v.doi; nut.lang = tieng === 'cs' ? 'vi' : 'cs';
+    nut.onclick = () => { nho.ghi(nut.lang); ve(nut.lang); };
+    document.querySelector('main').innerHTML = `<h1>${v.tieuDe}</h1>` + v.muc.map(([to, doan]) => `<section><h2>${to}</h2>${doan.filter(Boolean).map(d => Array.isArray(d) ? `<ul>${d.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${d}</p>`).join('')}</section>`).join('') + `<a class="nut" href="./">${v.ve}</a>`;
+  };
+  ve(nho.doc() === 'vi' ? 'vi' : 'cs');
+}
+</script>
+</body>
+</html>

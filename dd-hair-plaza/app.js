@@ -65,7 +65,7 @@ async function lam(nut, oLoi, tieng, viec) {
 }
 
 /* ---------- KHÁCH ---------- */
-function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(), nhoLuu = nhoTam(), khiMo = () => {}, tuCapNhat = true }) {
+function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(), nhoLuu = nhoTam(), khiMo = () => {}, tuCapNhat = true, linkDuLieu = '' }) {
   let id = null, truoc = null, hen, batDau = 0, luu = null;
   let tieng = nhoTieng.doc() === 'vi' ? 'vi' : 'cs';
 
@@ -89,6 +89,7 @@ function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(
         <p class="loi" role="alert">${e ? cauLoi(e, tieng) : ''}</p>
         <button class="nut">${c.moThe}</button>
         <p class="phu nho">${c.daCoThe}</p>
+        ${linkDuLieu && `<a class="cho giua" href="${linkDuLieu}" target="_blank" rel="noopener">${c.duLieu}</a>`}
       </form></div>`;
     const f = goc.querySelector('form');
     const doc = () => ({ ten: f.ten.value, sdt: f.sdt.value, dongy: f.dongy.checked, nhanTin: f.nhanTin.checked });
@@ -125,7 +126,8 @@ function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(
       ${!daCai && daLuu ? hopLuu(c, true) : ''}
       ${the.lichSu.length ? `<div><h2 class="gan-day">${c.ganDay}</h2><ul class="nhat-ky">${the.lichSu.map(d =>
         `<li><span>${d.viec === 'cong' ? c.duocDiem : c.dungThuong}</span><span>${ngayGio(d.luc, tieng)}</span></li>`).join('')}</ul></div>` : ''}
-      <button class="cho the-khac" type="button">${c.theKhac}</button></div>`;
+      <button class="cho the-khac" type="button">${c.theKhac}</button>
+      ${linkDuLieu && `<a class="cho giua" href="${linkDuLieu}">${c.duLieu}</a>`}</div>`;
     if (hopMo) goc.querySelector('.hop')?.setAttribute('open', '');
     const veLai = () => ve({ the, cai });
     ganTieng(veLai);

@@ -31,7 +31,7 @@
   if (!CAU_HINH.api) goc.innerHTML = `<div class="cot"><h1>${CHU.cs.chuaXong[0]}</h1><p>${CHU.cs.chuaXong[1]}</p></div>`;
   else {
     const t = trangKhach(goc, {
-      api: taoApi(CAU_HINH.api), cai: CAU_HINH.cai, nho, nhoTieng: nhoMay('dd-tieng'), nhoLuu: nhoMay('dd-luu'),
+      api: taoApi(CAU_HINH.api), cai: CAU_HINH.cai, nho, nhoTieng: nhoMay('dd-tieng'), nhoLuu: nhoMay('dd-luu'), linkDuLieu: 'udaje.html',
       linkTho: id => new URL('tiem.html?the=' + id, location.href.split('?')[0]).href,
       // Giữ mã thẻ trên địa chỉ, để khi lưu ra màn hình chính thì mở đúng thẻ này
       khiMo: id => history.replaceState(null, '', location.pathname + (id ? '?the=' + id : '')),

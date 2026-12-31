@@ -25,7 +25,7 @@ const CHU = {
     luuIphone: ['Otevřete tuto stránku v Safari.', 'Klepněte na Sdílet <span class="bieu">{chia}</span>. Pokud ho nevidíte, klepněte nejdřív na tři tečky.', 'Zvolte „Přidat na plochu“ a potvrďte.'],
     luuAndroid: ['Otevřete tuto stránku v Chromu.', 'Klepněte na tři tečky vpravo nahoře.', 'Zvolte „Přidat na plochu“ a potvrďte.'],
     ganDay: 'Poslední návštěvy', duocDiem: '+1 bod', dungThuong: 'Odměna využita',
-    theKhac: 'Otevřít jinou kartu', dangMo: 'Otevírám kartu…', chuaMo: 'Kartu se nepodařilo otevřít', thuLai: 'Zkusit znovu', dangLam: 'Moment…',
+    duLieu: 'Ochrana údajů a kontakt', theKhac: 'Otevřít jinou kartu', dangMo: 'Otevírám kartu…', chuaMo: 'Kartu se nepodařilo otevřít', thuLai: 'Zkusit znovu', dangLam: 'Moment…',
     chuaXong: ['Kartu právě připravujeme', 'Věrnostní karta bude brzy k dispozici.'],
     // thợ
     choTho: 'Pro personál', nhapPin: 'Zadejte PIN salonu', motLan: 'Na tomto telefonu ho stačí zadat jednou.', pin: 'PIN', vao: 'Vstoupit',
@@ -65,7 +65,7 @@ const CHU = {
     luuIphone: ['Mở trang này bằng Safari.', 'Bấm nút Chia sẻ <span class="bieu">{chia}</span>. Nếu không thấy, bấm dấu ba chấm trước.', 'Chọn “Thêm vào MH chính” rồi xác nhận.'],
     luuAndroid: ['Mở trang này bằng Chrome.', 'Bấm dấu ba chấm ở góc trên bên phải.', 'Chọn “Thêm vào màn hình chính” rồi xác nhận.'],
     ganDay: 'Những lần gần đây', duocDiem: 'Được 1 điểm', dungThuong: 'Nhận phần thưởng',
-    theKhac: 'Mở thẻ khác', dangMo: 'Đang mở thẻ…', chuaMo: 'Chưa mở được thẻ', thuLai: 'Thử lại', dangLam: 'Đang làm…',
+    duLieu: 'Bảo vệ dữ liệu và liên hệ', theKhac: 'Mở thẻ khác', dangMo: 'Đang mở thẻ…', chuaMo: 'Chưa mở được thẻ', thuLai: 'Thử lại', dangLam: 'Đang làm…',
     chuaXong: ['Thẻ đang được cài đặt', 'Tiệm sẽ mở thẻ tích điểm trong thời gian tới.'],
     choTho: 'Dành cho thợ', nhapPin: 'Nhập mã\u00a0PIN của tiệm', motLan: 'Chỉ cần nhập một lần trên điện thoại này.', pin: 'Mã PIN', vao: 'Vào',
     khachTiem: 'Khách của tiệm', cachQuet: 'Mở camera điện thoại, quét mã trên thẻ của khách. Hoặc tìm ở đây:',

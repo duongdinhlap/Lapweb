@@ -87,6 +87,8 @@ button,input{font:inherit;color:inherit}
 .bieu svg{vertical-align:-4px}
 .gan-day{margin-bottom:8px}
 
+a.cho{display:block}.giua{text-align:center}
+
 /* trang thợ */
 .tho{min-height:100%;background:var(--nen);color:var(--chu)}
 .tho header{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--muc);color:#fff}

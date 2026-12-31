@@ -30,7 +30,7 @@ Tạo file zip: `bash dong-goi.sh <thư mục>` (thêm `--thu` nếu muốn kèm
    - Thực thi bằng tên: **Tôi**
    - Ai có quyền truy cập: **Bất kỳ ai**
 7. Bấm **Triển khai**, copy địa chỉ kết thúc bằng `/exec`.
-8. Dán địa chỉ đó vào dòng `api: ''` trong file [config.js](config.js) rồi đóng gói và đưa lên lại như phần A.
+8. Dán địa chỉ đó vào dòng `api: ''` trong file `config.rieng.js` (không có trên GitHub, tải lại được từ `ddhairplaza.pages.dev/config.js`) rồi đóng gói và đưa lên lại như phần A.
 
 ### C. In bảng QR
 Làm sau khi xong A và B. Mở https://ddhairplaza.pages.dev/bang-quay và bấm **In bảng này**.
@@ -53,6 +53,7 @@ Sau đó trên màn hình có biểu tượng kéo **DD HAIR**, bấm vào là t
 - Trang **Cài đặt**: đổi PIN, số điểm cần đủ, phần thưởng, số điểm tối đa mỗi ngày. Đổi xong có hiệu lực ngay.
   Bảng ở quầy ghi "Každý 9. střih zdarma", nếu đổi số điểm thì sửa cả `bang-quay.html`.
 - Trang **Khách**: sửa cột **Điểm** nếu cần. Khách muốn xóa thông tin thì xóa dòng của khách ở **Khách** và ở **Lịch sử**.
+- Mỗi năm một lần: xóa những khách có **Lần cuối đến** quá 2 năm (ở **Khách** và **Lịch sử**), vì trang bảo vệ dữ liệu hứa như vậy.
 - Đừng đổi tên 3 trang và đừng đổi thứ tự các cột.
 
 ## Các file
@@ -60,6 +61,7 @@ Sau đó trên màn hình có biểu tượng kéo **DD HAIR**, bấm vào là t
 |---|---|
 | `index.html` | Trang của khách |
 | `tiem.html` | Trang của thợ |
+| `udaje.html` | Thông tin chủ tiệm và bảo vệ dữ liệu (GDPR), tiếng Séc và tiếng Việt |
 | `bang-quay.html` | Bảng QR để in (tiếng Séc, đổi được sang tiếng Việt) |
 | `chu.js` | Mọi câu chữ tiếng Séc và tiếng Việt |
 | `manifest.webmanifest`, `icon-*.png` | Tên và biểu tượng khi lưu vào điện thoại |

@@ -18,11 +18,14 @@ function docKetQua(kq) { if (kq.loi) throw loiMa(kq.loi); return kq; }
 function taoApi(diaChi) {
   return async y => {
     let kq;
+    // Điện thoại ngủ dậy có thể treo yêu cầu cũ: quá giờ thì bỏ để hỏi lại. Việc ghi điểm được chờ lâu hơn.
+    const ngat = new AbortController(), het = setTimeout(() => ngat.abort(), y.viec === 'the' ? 15000 : 45000);
     try {
       // Gửi dạng chữ thường để Google Apps Script nhận được từ trang web khác
-      const r = await fetch(diaChi, { method: 'POST', body: JSON.stringify(y) });
+      const r = await fetch(diaChi, { method: 'POST', body: JSON.stringify(y), signal: ngat.signal });
       kq = await r.json();
     } catch { throw loiMa('MANG'); }
+    finally { clearTimeout(het); }
     return docKetQua(kq);
   };
 }
@@ -66,7 +69,7 @@ async function lam(nut, oLoi, tieng, viec) {
 
 /* ---------- KHÁCH ---------- */
 function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(), nhoLuu = nhoTam(), khiMo = () => {}, tuCapNhat = true, linkDuLieu = '' }) {
-  let id = null, truoc = null, hen, batDau = 0, luu = null;
+  let id = null, truoc = null, hen, batDau = 0, luu = null, luot = 0, luc = 0, hong = false;
   let tieng = nhoTieng.doc() === 'vi' ? 'vi' : 'cs';
 
   const ganTieng = veLai => {
@@ -98,7 +101,7 @@ function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(
       ev.preventDefault();
       lam(f.querySelector('.nut'), f.querySelector('.loi'), tieng, async () => {
         const kq = await api({ viec: 'mo', ...doc() });
-        id = kq.the.id; nho.ghi(id); khiMo(id); batDau = Date.now(); ve(kq); scrollTo(0, 0); henGio();
+        id = kq.the.id; nho.ghi(id); khiMo(id); batDau = luc = Date.now(); hong = false; ve(kq); scrollTo(0, 0); henGio();
       });
     };
   }
@@ -123,6 +126,7 @@ function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(
       <div class="loi-chao" aria-live="polite"><h1>${sach(to)}</h1><p>${sach(nhoHon)}</p></div>
       ${daCai || daLuu ? '' : hopLuu(c, false)}
       ${veThe(the, cai, tieng, { ma: veMa(linkTho(the.id), c.maQr), tuDau })}
+      <p class="cap-nhat"><span></span><button class="cho" type="button">${c.taiLai}</button></p>
       ${!daCai && daLuu ? hopLuu(c, true) : ''}
       ${the.lichSu.length ? `<div><h2 class="gan-day">${c.ganDay}</h2><ul class="nhat-ky">${the.lichSu.map(d =>
         `<li><span>${d.viec === 'cong' ? c.duocDiem : c.dungThuong}</span><span>${ngayGio(d.luc, tieng)}</span></li>`).join('')}</ul></div>` : ''}
@@ -130,39 +134,58 @@ function trangKhach(goc, { api, cai, linkTho, nho = nhoTam(), nhoTieng = nhoTam(
       ${linkDuLieu && `<a class="cho giua" href="${linkDuLieu}">${c.duLieu}</a>`}</div>`;
     if (hopMo) goc.querySelector('.hop')?.setAttribute('open', '');
     const veLai = () => ve({ the, cai });
-    ganTieng(veLai);
+    ganTieng(veLai); hienLuc();
+    goc.querySelector('.cap-nhat button').onclick = async e => { const n = e.target; n.disabled = true; n.textContent = c.dangTai; await lamMoi(); if (n.isConnected) { n.disabled = false; n.textContent = c.taiLai; } };
     goc.querySelector('.the-khac').onclick = () => { nho.ghi(''); khiMo(''); dangKy(); };
     goc.querySelector('.luu-roi')?.addEventListener('click', () => { nhoLuu.ghi('1'); veLai(); });
     goc.querySelector('.luu')?.addEventListener('click', async () => { if (await luu()) { nhoLuu.ghi('1'); if (truoc) ve({ the: truoc, cai }); } });
     truoc = the;
   }
 
+  // Dòng dưới thẻ: điểm này đúng lúc mấy giờ, hay đang mất mạng
+  function hienLuc() {
+    const o = goc.querySelector('.cap-nhat');
+    if (!o) return;
+    const gio = new Date(luc).toLocaleTimeString(CHU[tieng].ngay, { hour: '2-digit', minute: '2-digit' });
+    o.classList.toggle('hong', hong);
+    o.firstChild.textContent = hong ? CHU[tieng].chuaTai(gio) : CHU[tieng].dungLuc(gio);
+  }
   async function taiLai() {
     if (!id) return;
-    const hoi = id;
+    const hoi = id, l = ++luot;
     try {
       const kq = await api({ viec: 'the', id });
-      if (hoi === id && JSON.stringify(kq.the) !== JSON.stringify(truoc)) ve(kq);
+      if (hoi !== id || l !== luot) return; // đã có lần hỏi mới hơn
+      luc = Date.now(); hong = false; nho.ghi(id);
+      if (JSON.stringify(kq.the) !== JSON.stringify(truoc)) ve(kq); else hienLuc();
     } catch (e) {
-      if (hoi !== id || truoc) return; // đang xem thẻ mà mất mạng thì giữ nguyên thẻ
+      if (hoi !== id || l !== luot) return;
+      if (truoc) { hong = true; hienLuc(); return; } // đang xem thẻ mà mất mạng thì giữ nguyên thẻ
       if (e.ma === 'KHONG_THAY') { nho.ghi(''); khiMo(''); return dangKy(e); }
       const c = CHU[tieng];
       goc.innerHTML = `<div class="cot"><h1>${c.chuaMo}</h1><p>${cauLoi(e, tieng)}</p><button class="nut trang" type="button">${c.thuLai}</button></div>`;
       goc.querySelector('.nut').onclick = () => mo(id);
     }
   }
-  // Tự xem lại điểm mỗi 6 giây trong 5 phút đầu, để khách thấy điểm mới ngay tại quầy
+  // Thẻ đang mở thì tự xem lại điểm: mỗi 5 giây trong 5 phút đầu, sau đó mỗi 20 giây
   function henGio() {
     clearTimeout(hen);
-    if (tuCapNhat && id && !document.hidden && Date.now() - batDau < 3e5) hen = setTimeout(async () => { await taiLai(); henGio(); }, 6000);
+    if (tuCapNhat && id && !document.hidden) hen = setTimeout(async () => { await taiLai(); henGio(); }, Date.now() - batDau < 3e5 ? 5000 : 20000);
   }
-  if (tuCapNhat) document.addEventListener('visibilitychange', () => { if (!document.hidden && id) { batDau = Date.now(); taiLai().then(henGio); } });
+  function lamMoi() { if (!id) return; batDau = Date.now(); clearTimeout(hen); return taiLai().then(henGio); }
+  if (tuCapNhat) {
+    // Mở lại thẻ, bật màn hình, có mạng trở lại, hay chạm vào thẻ sau một lúc để yên: xem lại điểm ngay
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) lamMoi(); });
+    addEventListener('pageshow', e => { if (e.persisted) lamMoi(); });
+    addEventListener('online', lamMoi);
+    document.addEventListener('pointerdown', e => { if (Date.now() - luc > 8000 && !e.target.closest('button,a,summary')) lamMoi(); });
+  }
 
   async function mo(ma) {
     id = ma; truoc = null; batDau = Date.now();
     goc.className = 'khach'; goc.lang = tieng;
     goc.innerHTML = `<div class="cot"><p role="status">${CHU[tieng].dangMo}</p></div>`;
-    await taiLai(); if (truoc) { nho.ghi(id); henGio(); }
+    await taiLai(); if (truoc) henGio();
   }
   // Điện thoại Android cho phép lưu bằng một nút bấm: ham() trả về true nếu khách đã lưu
   function choLuu(ham) { luu = ham; if (truoc) ve({ the: truoc, cai }); }

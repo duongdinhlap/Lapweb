@@ -87,6 +87,9 @@ button,input{font:inherit;color:inherit}
 .bieu svg{vertical-align:-4px}
 .gan-day{margin-bottom:8px}
 
+.cap-nhat{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;color:#d3dcf2}
+.cap-nhat.hong span{color:#ffd9a8;font-weight:600}
+.cap-nhat .cho{color:#fff}
 a.cho{display:block}.giua{text-align:center}
 
 /* trang thợ */
